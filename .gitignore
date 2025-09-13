@@ -1,0 +1,36 @@
+# STM32CubeIDE build files
+/Debug/
+/Release/
+/build/
+/out/
+/*.elf
+/*.bin
+/*.hex
+/*.map
+/*.list
+/*.log
+
+# CubeIDE metadata
+/.settings/
+/.cproject
+.project
+*.launch
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backup and temporary files
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Compiled object files
+*.o
+*.d
+
+# Optional: Ignore user-specific workspace configs
+*.log
+*.trace
