@@ -21,7 +21,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <string.h>
+#include "tensorflow/lite/micro/cortex_m_generic/debug_log_callback.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,7 +52,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
-
+void debug_log_uart2(const char* s);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -90,7 +91,7 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  RegisterDebugLogCallback(debug_log_uart2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -203,7 +204,10 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void debug_log_uart2(const char* s)
+{
+	HAL_UART_Transmit(&huart2, (uint8_t *)s, strlen(s), 100);
+}
 /* USER CODE END 4 */
 
 /**
