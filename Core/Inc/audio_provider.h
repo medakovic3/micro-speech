@@ -11,7 +11,6 @@
 #include "tensorflow/lite/c/common.h"
 
 TfLiteStatus GetAudioSamples(int start_ms, int duration_ms, int* audio_samples_size, int16_t** audio_samples);
-
 int32_t LatestAudioTimestamp();
 
 #endif /* INC_AUDIO_PROVIDER_H_ */
