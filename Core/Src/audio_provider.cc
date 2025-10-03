@@ -59,12 +59,26 @@ void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filt
 
 TfLiteStatus GetAudioSamples(int start_ms, int duration_ms, int* audio_samples_size, int16_t** audio_samples)
 {
-	// TODO
+    const int start_sample = start_ms * (kAudioSampleFrequency / 1000);
+    const int duration_samples = duration_ms * (kAudioSampleFrequency / 1000);
+
+    if (duration_samples > kMaxAudioSampleSize) {
+        return kTfLiteError;  // Requested too much data
+    }
+
+    // Copy from circular buffer to output buffer
+    for (int i = 0; i < duration_samples; i++) {
+        int capture_index = (start_sample + i) % kAudioCaptureBufferSize;
+        g_audio_output_buffer[i] = g_audio_capture_buffer[capture_index];
+    }
+
+    *audio_samples_size = duration_samples;
+    *audio_samples = g_audio_output_buffer;
 	return kTfLiteOk;
 }
 
 int32_t LatestAudioTimestamp()
 {
-	// TODO
-	return 0;
+    // Convert sample count to milliseconds
+    return g_latest_audio_timestamp / (kAudioSampleFrequency / 1000);
 }
