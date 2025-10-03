@@ -22,14 +22,17 @@ int16_t g_audio_output_buffer[kMaxAudioSampleSize];
 // Current write position in samples
 volatile int32_t g_latest_audio_timestamp = 0;
 
-// DFSDM handle
-extern DFSDM_Filter_HandleTypeDef hdfsdm1_filter0;
-
 // DMA buffer for DFSDM (ping-pong buffer)
-constexpr int kDmaBufferSize = 1024;
+constexpr int kDmaBufferSize = 2048;
 int32_t g_dma_buffer[kDmaBufferSize];
 
 }  // namespace
+
+// DFSDM handle - declared externally in main.c
+extern "C" DFSDM_Filter_HandleTypeDef hdfsdm1_filter0;
+
+// Wrap all exported functions in extern "C"
+extern "C" {
 
 void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filter)
 {
@@ -57,6 +60,14 @@ void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filt
     g_latest_audio_timestamp += half_size;
 }
 
+void InitAudioCapture(void)
+{
+    // Start continuous DMA recording
+	HAL_DFSDM_FilterRegularStart_DMA(&hdfsdm1_filter0, g_dma_buffer, kDmaBufferSize);
+}
+
+} // extern "C"
+
 TfLiteStatus GetAudioSamples(int start_ms, int duration_ms, int* audio_samples_size, int16_t** audio_samples)
 {
     const int start_sample = start_ms * (kAudioSampleFrequency / 1000);
@@ -77,7 +88,7 @@ TfLiteStatus GetAudioSamples(int start_ms, int duration_ms, int* audio_samples_s
 	return kTfLiteOk;
 }
 
-int32_t LatestAudioTimestamp()
+int32_t LatestAudioTimestamp(void)
 {
     // Convert sample count to milliseconds
     return g_latest_audio_timestamp / (kAudioSampleFrequency / 1000);
