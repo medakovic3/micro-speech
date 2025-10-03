@@ -8,10 +8,7 @@
 #ifndef INC_MICRO_MODEL_SETTINGS_H_
 #define INC_MICRO_MODEL_SETTINGS_H_
 
-// The size of the input time series data we pass to the FFT to produce the
-// frequency information. This has to be a power of two, and since we're dealing
-// with 30ms of 16KHz inputs, which means 480 samples, this is the next value.
-constexpr int kMaxAudioSampleSize = 512;
+constexpr int kMaxAudioSampleSize = 480; // For f=16KHz, in 30ms there are 480 samples
 constexpr int kAudioSampleFrequency = 16000;
 
 // All of these values are derived from the values used during model training,
