@@ -27,22 +27,34 @@ extern DFSDM_Filter_HandleTypeDef hdfsdm1_filter0;
 
 // DMA buffer for DFSDM (ping-pong buffer)
 constexpr int kDmaBufferSize = 1024;
-int16_t g_dma_buffer[kDmaBufferSize];
+int32_t g_dma_buffer[kDmaBufferSize];
 
 }  // namespace
 
 void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filter)
 {
-	// TODO
-    // First half of buffer ready
-    // Convert raw DFSDM 32-bit samples to int16_t PCM here
+	// Process first half of DMA buffer
+	const int half_size = kDmaBufferSize / 2;
+
+	for (int i = 0; i < half_size; i++) {
+		int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
+		g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[i]);
+	}
+
+	g_latest_audio_timestamp += half_size;
 }
 
 void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filter)
 {
-	// TODO
-    // Second half of buffer ready
-    // Same as above
+    // Process second half of DMA buffer
+    const int half_size = kDmaBufferSize / 2;
+
+    for (int i = 0; i < half_size; i++) {
+        int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
+        g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[half_size + i]);
+    }
+
+    g_latest_audio_timestamp += half_size;
 }
 
 TfLiteStatus GetAudioSamples(int start_ms, int duration_ms, int* audio_samples_size, int16_t** audio_samples)
