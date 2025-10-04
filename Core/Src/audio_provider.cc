@@ -8,6 +8,7 @@
 #include "audio_provider.h"
 #include "stm32l4xx_hal.h"
 #include "micro_model_settings.h"
+// #include "tensorflow/lite/micro/micro_log.h"
 
 namespace {
 
@@ -38,10 +39,11 @@ void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_
 {
 	// Process first half of DMA buffer
 	const int half_size = kDmaBufferSize / 2;
+	const int16_t DC_OFFSET = 256;
 
 	for (int i = 0; i < half_size; i++) {
 		int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-		g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[i]);
+		g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[i]) - DC_OFFSET;
 	}
 
 	g_latest_audio_timestamp += half_size;
@@ -51,10 +53,11 @@ void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filt
 {
     // Process second half of DMA buffer
     const int half_size = kDmaBufferSize / 2;
+    const int16_t DC_OFFSET = 256;
 
     for (int i = 0; i < half_size; i++) {
         int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-        g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[half_size + i]);
+        g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[half_size + i]) - DC_OFFSET;
     }
 
     g_latest_audio_timestamp += half_size;
