@@ -11,6 +11,7 @@
 #include "micro_model_settings.h"
 #include "micro_features_generator.h"
 #include "audio_provider.h"
+#include "stm32l4xx_hal.h"
 
 FeatureProvider::FeatureProvider(int feature_size, uint8_t* feature_data)
     : feature_size_(feature_size),
@@ -45,6 +46,7 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
   // If this is the first call, make sure we don't use any cached information.
   if (is_first_run_)
   {
+	is_first_run_ = false;
     TfLiteStatus init_status = InitializeMicroFeatures();
 
     if (init_status != kTfLiteOk)
@@ -52,7 +54,6 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
       return init_status;
     }
 
-    is_first_run_ = false;
     slices_needed = kFeatureSliceCount;
   }
 
@@ -93,6 +94,8 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
   }
   // Any slices that need to be filled in with feature data have their
   // appropriate audio data pulled, and features calculated for that slice.
+  int start = HAL_GetTick();
+  MicroPrintf("Start: %d", start);
   if (slices_needed > 0)
   {
     for (int new_slice = slices_to_keep; new_slice < kFeatureSliceCount; ++new_slice)
@@ -115,7 +118,6 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
       }
 
       uint8_t* new_slice_data = feature_data_ + (new_slice * kFeatureSliceSize);
-
       TfLiteStatus generate_status = GenerateMicroFeatures(audio_samples, audio_samples_size,
     		  	  	  	  	  	  	  	  	  	  	  	  	  kFeatureSliceSize, new_slice_data);
 
@@ -125,5 +127,7 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
       }
     }
   }
+  int end = HAL_GetTick();
+  MicroPrintf("Start: %d", end);
   return kTfLiteOk;
 }

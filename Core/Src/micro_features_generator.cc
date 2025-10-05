@@ -19,7 +19,7 @@ tflite::MicroInterpreter* interpreter = nullptr;
 TfLiteTensor* model_input = nullptr;
 
 // An area of memory to use for input, output, and intermediate arrays.
-constexpr int kTensorArenaSize = 20 * 1024;
+constexpr int kTensorArenaSize = 10 * 1024;
 alignas(16) static uint8_t tensor_arena[kTensorArenaSize];
 }
 
@@ -57,6 +57,9 @@ TfLiteStatus InitializeMicroFeatures()
 	micro_op_resolver.AddMul();
 	micro_op_resolver.AddDiv();
 	micro_op_resolver.AddQuantize();
+	micro_op_resolver.AddMinimum();
+	micro_op_resolver.AddMaximum();
+	micro_op_resolver.AddCast();
 
 	// Build an interpreter to run the model with.
 	static tflite::MicroInterpreter static_interpreter(
