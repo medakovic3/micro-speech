@@ -86,7 +86,7 @@ TfLiteStatus InitializeMicroFeatures()
 }
 
 TfLiteStatus GenerateMicroFeatures(const int16_t* input, int input_size,
-                                   int output_size, uint8_t* output)
+                                   int output_size, int8_t* output)
 {
 	for (int i = 0; i < input_size; ++i)
 	{

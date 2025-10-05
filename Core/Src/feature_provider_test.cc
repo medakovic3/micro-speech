@@ -14,7 +14,7 @@ namespace
 {
 bool is_first_time = true;
 FeatureProvider* feature_provider = nullptr;
-uint8_t feature_data[kFeatureElementCount];
+int8_t feature_data[kFeatureElementCount];
 int32_t previous_time = 0;
 } // namespace
 

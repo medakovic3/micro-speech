@@ -16,6 +16,6 @@ TfLiteStatus InitializeMicroFeatures();
 // Converts audio sample data into a more compact form that's appropriate for
 // feeding into a neural network.
 TfLiteStatus GenerateMicroFeatures(const int16_t* input, int input_size,
-                                   int output_size, uint8_t* output);
+                                   int output_size, int8_t* output);
 
 #endif /* INC_MICRO_FEATURES_GENERATOR_H_ */

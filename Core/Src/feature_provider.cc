@@ -13,7 +13,7 @@
 #include "audio_provider.h"
 #include "stm32l4xx_hal.h"
 
-FeatureProvider::FeatureProvider(int feature_size, uint8_t* feature_data)
+FeatureProvider::FeatureProvider(int feature_size, int8_t* feature_data)
     : feature_size_(feature_size),
       feature_data_(feature_data),
       is_first_run_(true)
@@ -82,9 +82,9 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
   {
     for (int dest_slice = 0; dest_slice < slices_to_keep; ++dest_slice)
     {
-      uint8_t* dest_slice_data = feature_data_ + (dest_slice * kFeatureSliceSize);
+      int8_t* dest_slice_data = feature_data_ + (dest_slice * kFeatureSliceSize);
       const int src_slice = dest_slice + slices_to_drop;
-      const uint8_t* src_slice_data = feature_data_ + (src_slice * kFeatureSliceSize);
+      const int8_t* src_slice_data = feature_data_ + (src_slice * kFeatureSliceSize);
 
       for (int i = 0; i < kFeatureSliceSize; ++i)
       {
@@ -115,7 +115,7 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
         return kTfLiteError;
       }
 
-      uint8_t* new_slice_data = feature_data_ + (new_slice * kFeatureSliceSize);
+      int8_t* new_slice_data = feature_data_ + (new_slice * kFeatureSliceSize);
       TfLiteStatus generate_status = GenerateMicroFeatures(audio_samples, audio_samples_size,
     		  	  	  	  	  	  	  	  	  	  	  	  	  kFeatureSliceSize, new_slice_data);
 
