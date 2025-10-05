@@ -59,7 +59,6 @@ TfLiteStatus InitializeMicroFeatures()
 	micro_op_resolver.AddQuantize();
 	micro_op_resolver.AddMinimum();
 	micro_op_resolver.AddMaximum();
-	micro_op_resolver.AddCast();
 
 	// Build an interpreter to run the model with.
 	static tflite::MicroInterpreter static_interpreter(
