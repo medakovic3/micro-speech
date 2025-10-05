@@ -35,28 +35,44 @@ TfLiteStatus InitializeMicroFeatures()
 		return kTfLiteError;
 	}
 
-	static tflite::MicroMutableOpResolver<20> preprocessor_resolver;
+	static tflite::MicroMutableOpResolver<20> micro_op_resolver;
 
 	// Signal library operators
-	preprocessor_resolver.AddWindow();
-	preprocessor_resolver.AddFftAutoScale();
-	preprocessor_resolver.AddRfft();
-	preprocessor_resolver.AddEnergy();
-	preprocessor_resolver.AddFilterBank();
-	preprocessor_resolver.AddFilterBankSquareRoot();
-	preprocessor_resolver.AddFilterBankSpectralSubtraction();
-	preprocessor_resolver.AddPCAN();
-	preprocessor_resolver.AddFilterBankLog();
+	micro_op_resolver.AddWindow();
+	micro_op_resolver.AddFftAutoScale();
+	micro_op_resolver.AddRfft();
+	micro_op_resolver.AddEnergy();
+	micro_op_resolver.AddFilterBank();
+	micro_op_resolver.AddFilterBankSquareRoot();
+	micro_op_resolver.AddFilterBankSpectralSubtraction();
+	micro_op_resolver.AddPCAN();
+	micro_op_resolver.AddFilterBankLog();
 
 	// Standard TFLite operators
-	preprocessor_resolver.AddReshape();
-	preprocessor_resolver.AddCast();
-	preprocessor_resolver.AddStridedSlice();
-	preprocessor_resolver.AddConcatenation();
-	preprocessor_resolver.AddAdd();
-	preprocessor_resolver.AddMul();
-	preprocessor_resolver.AddDiv();
-	preprocessor_resolver.AddQuantize();
+	micro_op_resolver.AddReshape();
+	micro_op_resolver.AddCast();
+	micro_op_resolver.AddStridedSlice();
+	micro_op_resolver.AddConcatenation();
+	micro_op_resolver.AddAdd();
+	micro_op_resolver.AddMul();
+	micro_op_resolver.AddDiv();
+	micro_op_resolver.AddQuantize();
+
+	// Build an interpreter to run the model with.
+	static tflite::MicroInterpreter static_interpreter(
+	      model, micro_op_resolver, tensor_arena, kTensorArenaSize);
+	interpreter = &static_interpreter;
+
+	// Allocate memory from the tensor_arena for the model's tensors.
+	TfLiteStatus allocate_status = interpreter->AllocateTensors();
+	if (allocate_status != kTfLiteOk)
+	{
+		MicroPrintf("AllocateTensors() failed");
+		return kTfLiteError;
+	}
+
+	// Get information about the memory area to use for the model's input.
+	input = interpreter->input(0);
 
 	return kTfLiteOk;
 }
