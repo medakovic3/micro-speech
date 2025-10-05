@@ -94,8 +94,6 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
   }
   // Any slices that need to be filled in with feature data have their
   // appropriate audio data pulled, and features calculated for that slice.
-  int start = HAL_GetTick();
-  MicroPrintf("Start: %d", start);
   if (slices_needed > 0)
   {
     for (int new_slice = slices_to_keep; new_slice < kFeatureSliceCount; ++new_slice)
@@ -127,7 +125,5 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
       }
     }
   }
-  int end = HAL_GetTick();
-  MicroPrintf("Start: %d", end);
   return kTfLiteOk;
 }

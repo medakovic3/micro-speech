@@ -40,10 +40,8 @@ void feature_provider_test(void)
 	const int32_t current_time = LatestAudioTimestamp();
 
 	int how_many_new_slices = 0;
-	MicroPrintf("START PopulateFeatureData");
 	TfLiteStatus feature_status = feature_provider->PopulateFeatureData(
 	  previous_time, current_time, &how_many_new_slices);
-	MicroPrintf("END PopulateFeatureData");
 	if (feature_status != kTfLiteOk)
 	{
 		MicroPrintf("Feature generation failed");
@@ -52,31 +50,28 @@ void feature_provider_test(void)
 	previous_time = current_time;
 	static int32_t last_print_time = 0;
 
-//	if (current_time - last_print_time > 1000)
-//	{
-//		MicroPrintf("\nSpectrogram at %dms (last at %dms)", current_time, last_print_time);
-//		last_print_time = current_time;
-//
-//		char row_buffer[512];
-//
-//		for (int i = 0; i < kFeatureSliceCount; ++i)
-//		{
-//			int offset = 0;
-//			offset += MicroSnprintf(row_buffer + offset, sizeof(row_buffer) - offset, "[%2d] ", i);
-//
-//			for (int j = 0; j < kFeatureSliceSize; ++j)
-//			{
-//		        int index = i * kFeatureSliceSize + j;
-//		        offset += MicroSnprintf(row_buffer + offset, sizeof(row_buffer) - offset,
-//		                               	   	   	   	   	   	   	   	   "%4d", feature_data[index]);
-//
-//			}
-//			MicroPrintf("%s", row_buffer);
-//		}
-//	}
-//	else {
-//		MicroPrintf("Waiting for 1000ms to pass");
-//	}
+	if (current_time - last_print_time > 1000)
+	{
+		MicroPrintf("\nSpectrogram at %dms (last at %dms)", current_time, last_print_time);
+		last_print_time = current_time;
+
+		char row_buffer[512];
+
+		for (int i = 0; i < kFeatureSliceCount; ++i)
+		{
+			int offset = 0;
+			offset += MicroSnprintf(row_buffer + offset, sizeof(row_buffer) - offset, "[%2d] ", i);
+
+			for (int j = 0; j < kFeatureSliceSize; ++j)
+			{
+		        int index = i * kFeatureSliceSize + j;
+		        offset += MicroSnprintf(row_buffer + offset, sizeof(row_buffer) - offset,
+		                               	   	   	   	   	   	   	   	   "%4d", feature_data[index]);
+
+			}
+			MicroPrintf("%s", row_buffer);
+		}
+	}
 }
 
 } // extern "C"
