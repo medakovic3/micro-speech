@@ -115,11 +115,9 @@ TfLiteStatus FeatureProvider::PopulateFeatureData(int32_t last_time_in_ms,
       }
 
       uint8_t* new_slice_data = feature_data_ + (new_slice * kFeatureSliceSize);
-      size_t num_samples_read;
 
-      TfLiteStatus generate_status = GenerateMicroFeatures(
-          audio_samples, audio_samples_size, kFeatureSliceSize,
-          new_slice_data, &num_samples_read);
+      TfLiteStatus generate_status = GenerateMicroFeatures(audio_samples, audio_samples_size,
+    		  	  	  	  	  	  	  	  	  	  	  	  	  kFeatureSliceSize, new_slice_data);
 
       if (generate_status != kTfLiteOk)
       {

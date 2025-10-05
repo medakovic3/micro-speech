@@ -16,7 +16,7 @@
 namespace {
 const tflite::Model* model = nullptr;
 tflite::MicroInterpreter* interpreter = nullptr;
-TfLiteTensor* input = nullptr;
+TfLiteTensor* model_input = nullptr;
 
 // An area of memory to use for input, output, and intermediate arrays.
 constexpr int kTensorArenaSize = 20 * 1024;
@@ -67,12 +67,44 @@ TfLiteStatus InitializeMicroFeatures()
 	TfLiteStatus allocate_status = interpreter->AllocateTensors();
 	if (allocate_status != kTfLiteOk)
 	{
-		MicroPrintf("AllocateTensors() failed");
+		MicroPrintf("AllocateTensors() failed for audio preprocessor");
 		return kTfLiteError;
 	}
 
 	// Get information about the memory area to use for the model's input.
-	input = interpreter->input(0);
+	model_input = interpreter->input(0);
+
+	if (model_input->type != kTfLiteInt16)
+	{
+		MicroPrintf("Bad input tensor parameters in audio preprocessor model");
+		return kTfLiteError;
+	}
+
+	return kTfLiteOk;
+}
+
+TfLiteStatus GenerateMicroFeatures(const int16_t* input, int input_size,
+                                   int output_size, uint8_t* output)
+{
+	for (int i = 0; i < input_size; ++i)
+	{
+		model_input->data.i16[i] = input[i];
+	}
+
+	interpreter->Invoke();
+
+	TfLiteTensor* model_output = interpreter->output(0);
+
+	if (model_output->type != kTfLiteInt8)
+	{
+		MicroPrintf("Bad output tensor parameters in audio preprocessor model");
+		return kTfLiteError;
+	}
+
+	for (int i = 0; i < output_size; ++i)
+	{
+		output[i] = model_output->data.int8[i];
+	}
 
 	return kTfLiteOk;
 }
