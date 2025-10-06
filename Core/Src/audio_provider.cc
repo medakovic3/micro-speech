@@ -24,13 +24,20 @@ int16_t g_audio_output_buffer[kMaxAudioSampleSize];
 volatile int32_t g_latest_audio_timestamp = 0;
 
 // DMA buffer for DFSDM (ping-pong buffer)
-constexpr int kDmaBufferSize = 2048;
+constexpr int kDmaBufferSize = 1024;
 int32_t g_dma_buffer[kDmaBufferSize];
 
 }  // namespace
 
 // DFSDM handle - declared externally in main.c
 extern "C" DFSDM_Filter_HandleTypeDef hdfsdm1_filter0;
+
+int16_t clamp(int32_t val, int32_t min, int32_t max)
+{
+	if (val < min) return min;
+	else if (val > max) return max;
+	return (int16_t)val;
+}
 
 // Wrap all exported functions in extern "C"
 extern "C" {
@@ -43,8 +50,8 @@ void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_
 
 	for (int i = 0; i < half_size; i++) {
 		int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-		g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[i]) + DC_OFFSET;
-		if (capture_index % 1000 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
+		g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[i] >> 8, -32768, 32767) + DC_OFFSET;
+		//if (capture_index % 1000 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
 	}
 
 	g_latest_audio_timestamp += half_size;
@@ -58,8 +65,8 @@ void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filt
 
     for (int i = 0; i < half_size; i++) {
         int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-        g_audio_capture_buffer[capture_index] = (int16_t)(g_dma_buffer[half_size + i]) + DC_OFFSET;
-        if (capture_index % 1000 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
+        g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[half_size + i] >> 8, -32768, 32767) + DC_OFFSET;
+        //if (capture_index % 1000 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
     }
 
     g_latest_audio_timestamp += half_size;
