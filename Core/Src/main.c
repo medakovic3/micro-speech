@@ -60,6 +60,7 @@ static void MX_USART2_UART_Init(void);
 static void MX_DFSDM1_Init(void);
 /* USER CODE BEGIN PFP */
 void debug_log_uart2(const char* s);
+
 extern void feature_provider_test(void);
 /* USER CODE END PFP */
 
@@ -109,7 +110,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	 feature_provider_test();
+	  feature_provider_test();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

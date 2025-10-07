@@ -46,12 +46,11 @@ void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_
 {
 	// Process first half of DMA buffer
 	const int half_size = kDmaBufferSize / 2;
-	const int16_t DC_OFFSET = 0;
 
 	for (int i = 0; i < half_size; i++) {
 		int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-		g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[i] >> 8, -32768, 32767) + DC_OFFSET;
-		//if (capture_index % 1000 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
+		g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[i] >> 8, -32768, 32767);
+		//if (capture_index % 500 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
 	}
 
 	g_latest_audio_timestamp += half_size;
@@ -61,12 +60,11 @@ void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filt
 {
     // Process second half of DMA buffer
     const int half_size = kDmaBufferSize / 2;
-    const int16_t DC_OFFSET = 0;
 
     for (int i = 0; i < half_size; i++) {
         int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-        g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[half_size + i] >> 8, -32768, 32767) + DC_OFFSET;
-        //if (capture_index % 1000 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
+        g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[half_size + i] >> 8, -32768, 32767);
+        //if (capture_index % 500 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
     }
 
     g_latest_audio_timestamp += half_size;
