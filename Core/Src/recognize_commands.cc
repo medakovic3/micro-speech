@@ -11,7 +11,7 @@
 #include "tensorflow/lite/micro/micro_log.h"
 
 RecognizeCommands::RecognizeCommands(int32_t average_window_duration_ms,
-                                     uint8_t detection_threshold,
+                                     int8_t detection_threshold,
                                      int32_t suppression_ms,
                                      int32_t minimum_count)
     : average_window_duration_ms_(average_window_duration_ms),
@@ -25,7 +25,7 @@ RecognizeCommands::RecognizeCommands(int32_t average_window_duration_ms,
 
 TfLiteStatus RecognizeCommands::ProcessLatestResults(
     const TfLiteTensor* latest_results, const int32_t current_time_ms,
-    const char** found_command, uint8_t* score, bool* is_new_command) {
+    const char** found_command, int8_t* score, bool* is_new_command) {
   if ((latest_results->dims->size != 2) ||
       (latest_results->dims->data[0] != 1) ||
       (latest_results->dims->data[1] != kCategoryCount)) {
@@ -54,7 +54,7 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
   }
 
   // Add the latest results to the head of the queue.
-  previous_results_.push_back({current_time_ms, latest_results->data.uint8});
+  previous_results_.push_back({current_time_ms, latest_results->data.int8});
 
   // Prune any earlier results that are too old for the averaging window.
   const int64_t time_limit = current_time_ms - average_window_duration_ms_;
@@ -81,7 +81,7 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
   for (int offset = 0; offset < previous_results_.size(); ++offset) {
     PreviousResultsQueue::Result previous_result =
         previous_results_.from_front(offset);
-    const uint8_t* scores = previous_result.scores_;
+    const int8_t* scores = previous_result.scores_;
     for (int i = 0; i < kCategoryCount; ++i) {
       if (offset == 0) {
         average_scores[i] = scores[i];
@@ -93,10 +93,14 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
   for (int i = 0; i < kCategoryCount; ++i) {
     average_scores[i] /= how_many_results;
   }
+//  MicroPrintf("silence: %d", average_scores[0]);
+//  MicroPrintf("unknown: %d", average_scores[1]);
+//  MicroPrintf("yes: %d", average_scores[2]);
+//  MicroPrintf("no: %d", average_scores[3]);
 
   // Find the current highest scoring category.
   int current_top_index = 0;
-  int32_t current_top_score = 0;
+  int32_t current_top_score = -128;
   for (int i = 0; i < kCategoryCount; ++i) {
     if (average_scores[i] > current_top_score) {
       current_top_score = average_scores[i];
@@ -109,7 +113,7 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
   // soon afterwards is a bad result.
   int64_t time_since_last_top;
   if ((previous_top_label_ == kCategoryLabels[0]) ||
-      (previous_top_label_time_ == std::numeric_limits<int32_t>::min())) {
+	  (previous_top_label_time_ == std::numeric_limits<int32_t>::min())) {
     time_since_last_top = std::numeric_limits<int32_t>::max();
   } else {
     time_since_last_top = current_time_ms - previous_top_label_time_;

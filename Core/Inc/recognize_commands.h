@@ -29,13 +29,13 @@ class PreviousResultsQueue {
   // was recorded.
   struct Result {
     Result() : time_(0), scores_() {}
-    Result(int32_t time, uint8_t* scores) : time_(time) {
+    Result(int32_t time, int8_t* scores) : time_(time) {
       for (int i = 0; i < kCategoryCount; ++i) {
         scores_[i] = scores[i];
       }
     }
     int32_t time_;
-    uint8_t scores_[kCategoryCount];
+    int8_t scores_[kCategoryCount];
   };
 
   int size() { return size_; }
@@ -119,20 +119,20 @@ class RecognizeCommands {
   // further recognitions for a set time after one has been triggered, which can
   // help reduce spurious recognitions.
   explicit RecognizeCommands(int32_t average_window_duration_ms = 1000,
-                             uint8_t detection_threshold = 200,
+                             int8_t detection_threshold = -30,
                              int32_t suppression_ms = 1500,
                              int32_t minimum_count = 3);
 
   // Call this with the results of running a model on sample data.
   TfLiteStatus ProcessLatestResults(const TfLiteTensor* latest_results,
                                     const int32_t current_time_ms,
-                                    const char** found_command, uint8_t* score,
+                                    const char** found_command, int8_t* score,
                                     bool* is_new_command);
 
  private:
   // Configuration
   int32_t average_window_duration_ms_;
-  uint8_t detection_threshold_;
+  int8_t detection_threshold_;
   int32_t suppression_ms_;
   int32_t minimum_count_;
 

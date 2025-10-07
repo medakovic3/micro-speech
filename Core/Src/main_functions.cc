@@ -123,7 +123,7 @@ void loop() {
   TfLiteTensor* output = interpreter->output(0);
   // Determine whether a command was recognized based on the output of inference
   const char* found_command = nullptr;
-  uint8_t score = 0;
+  int8_t score = 0;
   bool is_new_command = false;
   TfLiteStatus process_status = recognizer->ProcessLatestResults(
       output, current_time, &found_command, &score, &is_new_command);
