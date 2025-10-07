@@ -37,9 +37,9 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
     return kTfLiteError;
   }
 
-  if (latest_results->type != kTfLiteUInt8) {
+  if (latest_results->type != kTfLiteInt8) {
 	MicroPrintf(
-        "The results for recognition should be uint8 elements, but are %d",
+        "The results for recognition should be int8 elements, but are %d",
         latest_results->type);
     return kTfLiteError;
   }

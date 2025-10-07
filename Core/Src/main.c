@@ -24,6 +24,7 @@
 #include <string.h>
 #include "tensorflow/lite/micro/cortex_m_generic/debug_log_callback.h"
 #include "audio_provider.h"
+#include "main_functions.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -108,9 +109,11 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  setup();
   while (1)
   {
-	  feature_provider_test();
+	  //feature_provider_test();
+	  loop();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
