@@ -17,6 +17,6 @@
 // argument, `score` has the numerical confidence, and `is_new_command` is set
 // if the previous command was different to this one.
 void RespondToCommand(int32_t current_time, const char* found_command,
-                      int8_t score, bool is_new_command);
+                      float score, bool is_new_command);
 
 #endif /* INC_COMMAND_RESPONDER_H_ */
