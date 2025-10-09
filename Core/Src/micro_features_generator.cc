@@ -56,7 +56,6 @@ TfLiteStatus InitializeMicroFeatures()
 	micro_op_resolver.AddAdd();
 	micro_op_resolver.AddMul();
 	micro_op_resolver.AddDiv();
-	micro_op_resolver.AddQuantize();
 	micro_op_resolver.AddMinimum();
 	micro_op_resolver.AddMaximum();
 
