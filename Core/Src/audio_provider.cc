@@ -27,6 +27,9 @@ volatile int32_t g_latest_audio_timestamp = 0;
 constexpr int kDmaBufferSize = 1024;
 int32_t g_dma_buffer[kDmaBufferSize];
 
+// 3 seconds buffer for recording and sending audio
+
+
 }  // namespace
 
 // DFSDM handle - declared externally in main.c
