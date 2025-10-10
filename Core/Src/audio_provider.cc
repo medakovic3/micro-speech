@@ -27,13 +27,16 @@ volatile int32_t g_latest_audio_timestamp = 0;
 constexpr int kDmaBufferSize = 1024;
 int32_t g_dma_buffer[kDmaBufferSize];
 
-// 3 seconds buffer for recording and sending audio
-
-
 }  // namespace
 
 // DFSDM handle - declared externally in main.c
 extern "C" DFSDM_Filter_HandleTypeDef hdfsdm1_filter0;
+
+enum WhichHalf
+{
+	FirstHalf,
+	SecondHalf
+};
 
 int16_t clamp(int32_t val, int32_t min, int32_t max)
 {
@@ -42,35 +45,31 @@ int16_t clamp(int32_t val, int32_t min, int32_t max)
 	return (int16_t)val;
 }
 
-// Wrap all exported functions in extern "C"
-extern "C" {
-
-void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filter)
+void CaptureAudio(WhichHalf half)
 {
-	// Process first half of DMA buffer
 	const int half_size = kDmaBufferSize / 2;
+	int start_index = half == FirstHalf ? 0 : half_size;
 
 	for (int i = 0; i < half_size; i++) {
 		int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-		g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[i] >> 8, -32768, 32767);
+		g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[start_index + i] >> 8, -32768, 32767);
 		//if (capture_index % 500 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
 	}
 
 	g_latest_audio_timestamp += half_size;
 }
 
+// Wrap all exported functions in extern "C"
+extern "C" {
+
+void HAL_DFSDM_FilterRegConvHalfCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filter)
+{
+	CaptureAudio(FirstHalf);
+}
+
 void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filter)
 {
-    // Process second half of DMA buffer
-    const int half_size = kDmaBufferSize / 2;
-
-    for (int i = 0; i < half_size; i++) {
-        int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-        g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[half_size + i] >> 8, -32768, 32767);
-        //if (capture_index % 500 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
-    }
-
-    g_latest_audio_timestamp += half_size;
+    CaptureAudio(SecondHalf);
 }
 
 void InitAudioCapture(void)
