@@ -34,3 +34,6 @@ Thumbs.db
 # Optional: Ignore user-specific workspace configs
 *.log
 *.trace
+
+# Python virtual environment
+/Scripts/audio_uart_venv
