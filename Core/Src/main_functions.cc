@@ -37,6 +37,8 @@ uint8_t tensor_arena[kTensorArenaSize];
 extern "C" {
 
 void setup() {
+  InitAudioCapture();
+
   // Map the model into a usable data structure. This doesn't involve any
   // copying or parsing, it's a very lightweight operation.
   model = tflite::GetModel(micro_speech_quantized_model);

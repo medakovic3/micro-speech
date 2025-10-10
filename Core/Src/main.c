@@ -23,7 +23,6 @@
 /* USER CODE BEGIN Includes */
 #include <string.h>
 #include "tensorflow/lite/micro/cortex_m_generic/debug_log_callback.h"
-#include "audio_provider.h"
 #include "main_functions.h"
 /* USER CODE END Includes */
 
@@ -104,7 +103,6 @@ int main(void)
   MX_DFSDM1_Init();
   /* USER CODE BEGIN 2 */
   RegisterDebugLogCallback(debug_log_uart2);
-  InitAudioCapture();
   /* USER CODE END 2 */
 
   /* Infinite loop */
