@@ -37,3 +37,6 @@ Thumbs.db
 
 # Python virtual environment
 /Scripts/audio_uart_venv
+
+# Recorded audio
+Scripts/received_audio.wav
