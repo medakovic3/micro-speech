@@ -23,6 +23,7 @@ void feature_provider_init(void)
 	static FeatureProvider static_feature_provider(kFeatureElementCount, feature_data);
 	feature_provider = &static_feature_provider;
 	previous_time = 0;
+	InitAudioCapture();
 }
 
 extern "C"
