@@ -27,6 +27,18 @@ volatile int32_t g_latest_audio_timestamp = 0;
 constexpr int kDmaBufferSize = 1024;
 int32_t g_dma_buffer[kDmaBufferSize];
 
+// High-pass filter state (DC removal)
+struct HPFilterState {
+  int32_t Z;
+  int32_t oldOut;
+  int32_t oldIn;
+};
+
+HPFilterState g_hp_filter = {0, 0, 0};
+
+// Volume setting (default 64 = unity gain, max 127)
+constexpr int32_t kVolume = 64;
+
 }  // namespace
 
 // DFSDM handle - declared externally in main.c
@@ -38,25 +50,50 @@ enum WhichHalf
 	SecondHalf
 };
 
-int16_t clamp(int32_t val, int32_t min, int32_t max)
-{
-	if (val < min) return min;
-	else if (val > max) return max;
-	return (int16_t)val;
+// Saturation function - clamp to 16-bit signed range
+inline int16_t saturate(int32_t val) {
+  if (val > 32767) return 32767;
+  if (val < -32768) return -32768;
+  return (int16_t)val;
 }
 
-void CaptureAudio(WhichHalf half)
-{
-	const int half_size = kDmaBufferSize / 2;
-	int start_index = half == FirstHalf ? 0 : half_size;
+void CaptureAudio(WhichHalf half) {
+  // Calculate which half of the DMA buffer to process
+  const int half_size = kDmaBufferSize / 2;
+  int start_index = half == FirstHalf ? 0 : half_size;
 
-	for (int i = 0; i < half_size; i++) {
-		int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
-		g_audio_capture_buffer[capture_index] = clamp(g_dma_buffer[start_index + i] >> 8, -32768, 32767);
-		//if (capture_index % 500 == 0) MicroPrintf("%d", g_audio_capture_buffer[capture_index]);
-	}
+  // Process each sample in this half of the buffer
+  for (int i = 0; i < half_size; i++) {
+    int capture_index = (g_latest_audio_timestamp + i) % kAudioCaptureBufferSize;
 
-	g_latest_audio_timestamp += half_size;
+    // Step 1: Get raw sample from DMA buffer and scale to 16-bit range
+    //         Also apply volume control
+    // Formula: (raw_sample / 256) * volume / 128
+    //   - Division by 256 (>>8): scales 24-bit DFSDM output to ~16-bit range
+    //   - Multiply by volume: gain control (64 = unity, 128 = 2x gain)
+    //   - Division by 128 (>>7): normalizes volume range
+    g_hp_filter.Z = ((g_dma_buffer[start_index + i] / 256) * kVolume) / 128;
+
+    // Step 2: Apply first-order IIR high-pass filter for DC removal
+    // Transfer function: H(z) = (1 - z^-1) / (1 - 0.984*z^-1)
+    // Difference equation: y[n] = 0.984 * (y[n-1] + x[n] - x[n-1])
+    // Where:
+    //   - 0xFC/256 = 252/256 ≈ 0.984 (filter coefficient, pole location)
+    //   - oldOut = y[n-1] (previous output)
+    //   - Z = x[n] (current input)
+    //   - oldIn = x[n-1] (previous input)
+    // This removes DC bias and frequencies below ~5-10 Hz
+    g_hp_filter.oldOut = (0xFC * (g_hp_filter.oldOut + g_hp_filter.Z - g_hp_filter.oldIn)) / 256;
+
+    // Step 3: Update filter state for next sample
+    g_hp_filter.oldIn = g_hp_filter.Z;
+
+    // Step 4: Saturate to valid 16-bit signed range and store
+    // This prevents overflow artifacts from the filter
+    g_audio_capture_buffer[capture_index] = saturate(g_hp_filter.oldOut);
+  }
+
+  g_latest_audio_timestamp += half_size;
 }
 
 // Wrap all exported functions in extern "C"
@@ -74,6 +111,11 @@ void HAL_DFSDM_FilterRegConvCpltCallback(DFSDM_Filter_HandleTypeDef *hdfsdm_filt
 
 void InitAudioCapture(void)
 {
+	// Initialize filter state
+	g_hp_filter.Z = 0;
+	g_hp_filter.oldOut = 0;
+	g_hp_filter.oldIn = 0;
+
     // Start continuous DMA recording
 	HAL_DFSDM_FilterRegularStart_DMA(&hdfsdm1_filter0, g_dma_buffer, kDmaBufferSize);
 }
