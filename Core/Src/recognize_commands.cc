@@ -80,33 +80,28 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
   int output_zero_point = latest_results->params.zero_point;
 
   // Calculate the average score across all the results in the window.
-  float average_scores[kCategoryCount];
+  float best_scores[kCategoryCount] = {0.};
+  //MicroPrintf("\nHow many averaging: %d\n", previous_results_.size());
   for (int offset = 0; offset < previous_results_.size(); ++offset) {
     PreviousResultsQueue::Result previous_result =
         previous_results_.from_front(offset);
     const int8_t* scores = previous_result.scores_;
+    //MicroPrintf("Output %d", offset);
     for (int i = 0; i < kCategoryCount; ++i) {
-      if (offset == 0) {
-        average_scores[i] = (scores[i] - output_zero_point) * output_scale;
-      } else {
-        average_scores[i] += (scores[i] - output_zero_point) * output_scale;
+      float dequantized_score = (scores[i] - output_zero_point) * output_scale;
+      if (dequantized_score > best_scores[i]) {
+    	  best_scores[i] = dequantized_score;
       }
+      //MicroPrintf("%d", int(dequantized_score * 100));
     }
   }
-  for (int i = 0; i < kCategoryCount; ++i) {
-    average_scores[i] /= how_many_results;
-  }
-//  MicroPrintf("silence: %d", average_scores[0]);
-//  MicroPrintf("unknown: %d", average_scores[1]);
-//  MicroPrintf("yes: %d", average_scores[2]);
-//  MicroPrintf("no: %d", average_scores[3]);
 
   // Find the current highest scoring category.
   int current_top_index = 0;
   float current_top_score = 0.;
   for (int i = 0; i < kCategoryCount; ++i) {
-    if (average_scores[i] > current_top_score) {
-      current_top_score = average_scores[i];
+    if (best_scores[i] > current_top_score) {
+      current_top_score = best_scores[i];
       current_top_index = i;
     }
   }

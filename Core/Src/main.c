@@ -114,16 +114,16 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  StartAudioStreaming();
+  //StartAudioStreaming();
 
-  //setup();
+  setup();
   while (1)
   {
 	  //feature_provider_test();
 
-	  ProcessAudioStreaming();
+	  //ProcessAudioStreaming();
 
-	  //loop();
+	  loop();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

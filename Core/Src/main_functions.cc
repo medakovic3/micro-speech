@@ -30,7 +30,7 @@ int32_t previous_time = 0;
 // Create an area of memory to use for input, output, and intermediate arrays.
 // The size of this will depend on the model you're using, and may need to be
 // determined by experimentation.
-constexpr int kTensorArenaSize = 1024 * 10;
+constexpr int kTensorArenaSize = 1024 * 7;
 uint8_t tensor_arena[kTensorArenaSize];
 }  // namespace
 
@@ -113,6 +113,8 @@ void loop() {
   if (how_many_new_slices == 0) {
     return;
   }
+
+  MicroPrintf("New slices: %d", how_many_new_slices);
 
   // Run the model on the spectrogram input and make sure it succeeds.
   TfLiteStatus invoke_status = interpreter->Invoke();

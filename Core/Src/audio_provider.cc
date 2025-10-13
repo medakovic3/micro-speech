@@ -12,7 +12,7 @@
 
 namespace {
 
-constexpr int kAudioCaptureBufferSize = kAudioSampleFrequency * 0.5;  // 500ms
+constexpr int kAudioCaptureBufferSize = kAudioSampleFrequency * 2;  // 2000ms
 
 // Circular buffer for continuous audio capture
 int16_t g_audio_capture_buffer[kAudioCaptureBufferSize];
