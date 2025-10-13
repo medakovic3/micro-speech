@@ -5,6 +5,7 @@
  *      Author: kiakukiaku
  */
 
+#include <yes_no_model.h>
 #include "main_functions.h"
 
 #include "audio_provider.h"
@@ -12,7 +13,6 @@
 #include "tensorflow/lite/core/c/common.h"
 #include "feature_provider.h"
 #include "micro_model_settings.h"
-#include "micro_speech_model.h"
 #include "recognize_commands.h"
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"

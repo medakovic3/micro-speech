@@ -5,7 +5,7 @@
  *      Author: kiakukiaku
  */
 
-#include "micro_speech_model.h"
+#include <yes_no_model.h>
 
 alignas(16) const unsigned char yes_no_model[] = {
   0x20, 0x00, 0x00, 0x00, 0x54, 0x46, 0x4c, 0x33, 0x00, 0x00, 0x00, 0x00,
