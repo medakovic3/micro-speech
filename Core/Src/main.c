@@ -97,8 +97,7 @@ int main(void)
 
   /* USER CODE BEGIN SysInit */
 
-  /** Configure PLLSAI1 for Audio (DFSDM)
-  */
+  /* Configure PLLSAI1 for Audio (DFSDM) */
   MX_DFSDM1_ClockConfig();
 
   /* USER CODE END SysInit */
@@ -140,8 +139,7 @@ void SystemClock_Config(void)
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
 
-  /** Configure the main internal regulator output voltage
-  */
+  /* Configure the main internal regulator output voltage */
   if (HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1) != HAL_OK)
   {
     Error_Handler();
@@ -177,14 +175,13 @@ void SystemClock_Config(void)
   /* Enable MSI Auto-calibration through LSE */
   HAL_RCCEx_EnableMSIPLLMode();
 
-  /** Initializes the CPU, AHB and APB buses clocks
-  */
+  /* Initializes the CPU, AHB and APB buses clocks */
   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
-  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV2;
+  RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV1;
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
   {
@@ -207,8 +204,6 @@ static void MX_DFSDM1_ClockConfig(void)
   RCC_ExCLKInitStruct.PLLSAI1.PLLSAI1P = 7;
 
   /* Configure PLLSAI prescalers */
-  /* Please note that some of these parameters must be consistent with
-  the parameters of the main PLL */
   RCC_ExCLKInitStruct.PeriphClockSelection = RCC_PERIPHCLK_SAI1;
   RCC_ExCLKInitStruct.PLLSAI1.PLLSAI1ClockOut = RCC_PLLSAI1_SAI1CLK;
   RCC_ExCLKInitStruct.Sai1ClockSelection = RCC_SAI1CLKSOURCE_PLLSAI1;

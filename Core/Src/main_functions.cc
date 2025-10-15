@@ -28,8 +28,6 @@ RecognizeCommands* recognizer = nullptr;
 int32_t previous_time = 0;
 
 // Create an area of memory to use for input, output, and intermediate arrays.
-// The size of this will depend on the model you're using, and may need to be
-// determined by experimentation.
 constexpr int kTensorArenaSize = 1024 * 7;
 uint8_t tensor_arena[kTensorArenaSize];
 }  // namespace
@@ -85,7 +83,6 @@ void setup() {
 
   // Prepare to access the audio spectrograms from a microphone or other source
   // that will provide the inputs to the neural network.
-  // NOLINTNEXTLINE(runtime-global-variables)
   static FeatureProvider static_feature_provider(kFeatureElementCount,
                                                  model_input->data.int8);
   feature_provider = &static_feature_provider;
@@ -96,7 +93,6 @@ void setup() {
   previous_time = 0;
 }
 
-// The name of this function is important for Arduino compatibility.
 void loop() {
   // Fetch the spectrogram for the current time.
   const int32_t current_time = LatestAudioTimestamp();
@@ -114,7 +110,7 @@ void loop() {
     return;
   }
 
-  MicroPrintf("New slices: %d", how_many_new_slices);
+  // MicroPrintf("New slices: %d", how_many_new_slices);
 
   // Run the model on the spectrogram input and make sure it succeeds.
   TfLiteStatus invoke_status = interpreter->Invoke();
@@ -135,9 +131,7 @@ void loop() {
 	MicroPrintf("RecognizeCommands::ProcessLatestResults() failed");
     return;
   }
-  // Do something based on the recognized command. The default implementation
-  // just prints to the error console, but you should replace this with your
-  // own function for a real application.
+  // Do something based on the recognized command.
   RespondToCommand(current_time, found_command, score, is_new_command);
 }
 
