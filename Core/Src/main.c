@@ -340,6 +340,13 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
+  	  /*Initialize GPIO pin for led blink*/
+	GPIO_InitTypeDef gpio_a5_init_struct = {0};
+	gpio_a5_init_struct.Pin = GPIO_PIN_5;
+	gpio_a5_init_struct.Mode = GPIO_MODE_OUTPUT_PP;
+	gpio_a5_init_struct.Pull = GPIO_NOPULL;
+	gpio_a5_init_struct.Speed = GPIO_SPEED_FREQ_HIGH;
+	HAL_GPIO_Init(GPIOA, &gpio_a5_init_struct);
 
   /* USER CODE END MX_GPIO_Init_2 */
 }

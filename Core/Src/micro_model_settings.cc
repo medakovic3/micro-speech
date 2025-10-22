@@ -11,5 +11,5 @@ const char* kCategoryLabels[kCategoryCount] = {
     "silence",
     "unknown",
     "yes",
-    "no",
+	"no"
 };

@@ -5,7 +5,6 @@
  *      Author: kiakukiaku
  */
 
-#include <yes_no_model.h>
 #include "main_functions.h"
 
 #include "audio_provider.h"
@@ -18,6 +17,9 @@
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/micro/micro_log.h"
 
+#include "yes_no_model.h"
+#include "stop_model.h"
+
 // Globals
 namespace {
 const tflite::Model* model = nullptr;
@@ -28,7 +30,7 @@ RecognizeCommands* recognizer = nullptr;
 int32_t previous_time = 0;
 
 // Create an area of memory to use for input, output, and intermediate arrays.
-constexpr int kTensorArenaSize = 1024 * 7;
+constexpr int kTensorArenaSize = 1024 * 10;
 uint8_t tensor_arena[kTensorArenaSize];
 }  // namespace
 
