@@ -21,79 +21,88 @@
 // so it's a better fit for microcontroller applications, but this does mean
 // there are hard limits on the number of results it can store.
 class PreviousResultsQueue {
- public:
-  PreviousResultsQueue()
-      : front_index_(0), size_(0) {}
+public:
+	PreviousResultsQueue() :
+			front_index_(0), size_(0) {
+	}
 
-  // Data structure that holds an inference result, and the time when it
-  // was recorded.
-  struct Result {
-    Result() : time_(0), scores_() {}
-    Result(int32_t time, int8_t* scores) : time_(time) {
-      for (int i = 0; i < kCategoryCount; ++i) {
-        scores_[i] = scores[i];
-      }
-    }
-    int32_t time_;
-    int8_t scores_[kCategoryCount];
-  };
+	// Data structure that holds an inference result, and the time when it
+	// was recorded.
+	struct Result {
+		Result() :
+				time_(0), scores_() {
+		}
+		Result(int32_t time, int8_t *scores) :
+				time_(time) {
+			for (int i = 0; i < kCategoryCount; ++i) {
+				scores_[i] = scores[i];
+			}
+		}
+		int32_t time_;
+		int8_t scores_[kCategoryCount];
+	};
 
-  int size() { return size_; }
-  bool empty() { return size_ == 0; }
-  Result& front() { return results_[front_index_]; }
-  Result& back() {
-    int back_index = front_index_ + (size_ - 1);
-    if (back_index >= kMaxResults) {
-      back_index -= kMaxResults;
-    }
-    return results_[back_index];
-  }
+	int size() {
+		return size_;
+	}
+	bool empty() {
+		return size_ == 0;
+	}
+	Result& front() {
+		return results_[front_index_];
+	}
+	Result& back() {
+		int back_index = front_index_ + (size_ - 1);
+		if (back_index >= kMaxResults) {
+			back_index -= kMaxResults;
+		}
+		return results_[back_index];
+	}
 
-  void push_back(const Result& entry) {
-    if (size() >= kMaxResults) {
-      MicroPrintf(
-          "Couldn't push_back latest result, too many already!");
-      return;
-    }
-    size_ += 1;
-    back() = entry;
-  }
+	void push_back(const Result &entry) {
+		if (size() >= kMaxResults) {
+			MicroPrintf("Couldn't push_back latest result, too many already!");
+			return;
+		}
+		size_ += 1;
+		back() = entry;
+	}
 
-  Result pop_front() {
-    if (size() <= 0) {
-      MicroPrintf("Couldn't pop_front result, none present!");
-      return Result();
-    }
-    Result result = front();
-    front_index_ += 1;
-    if (front_index_ >= kMaxResults) {
-      front_index_ = 0;
-    }
-    size_ -= 1;
-    return result;
-  }
+	Result pop_front() {
+		if (size() <= 0) {
+			MicroPrintf("Couldn't pop_front result, none present!");
+			return Result();
+		}
+		Result result = front();
+		front_index_ += 1;
+		if (front_index_ >= kMaxResults) {
+			front_index_ = 0;
+		}
+		size_ -= 1;
+		return result;
+	}
 
-  // Most of the functions are duplicates of dequeue containers, but this
-  // is a helper that makes it easy to iterate through the contents of the
-  // queue.
-  Result& from_front(int offset) {
-    if ((offset < 0) || (offset >= size_)) {
-      MicroPrintf("Attempt to read beyond the end of the queue!");
-      offset = size_ - 1;
-    }
-    int index = front_index_ + offset;
-    if (index >= kMaxResults) {
-      index -= kMaxResults;
-    }
-    return results_[index];
-  }
+	// Most of the functions are duplicates of dequeue containers, but this
+	// is a helper that makes it easy to iterate through the contents of the
+	// queue.
+	Result& from_front(int offset) {
+		if ((offset < 0) || (offset >= size_)) {
+			MicroPrintf("Attempt to read beyond the end of the queue!");
+			offset = size_ - 1;
+		}
+		int index = front_index_ + offset;
+		if (index >= kMaxResults) {
+			index -= kMaxResults;
+		}
+		return results_[index];
+	}
 
- private:
-  static constexpr int kMaxResults = 50;
-  Result results_[kMaxResults];
+private:
+	static constexpr int kMaxResults = 50;
+	Result results_[kMaxResults];
 
-  int front_index_;
-  int size_;
+	int front_index_;
+	int size_;
 };
 
 // This class is designed to apply a very primitive decoding model on top of the
@@ -107,39 +116,37 @@ class PreviousResultsQueue {
 // increasing from the previous, since the class is designed to process a stream
 // of data over time.
 class RecognizeCommands {
- public:
-  // labels should be a list of the strings associated with each one-hot score.
-  // The window duration controls the smoothing. Longer durations will give a
-  // higher confidence that the results are correct, but may miss some commands.
-  // The detection threshold has a similar effect, with high values increasing
-  // the precision at the cost of recall. The minimum count controls how many
-  // results need to be in the averaging window before it's seen as a reliable
-  // average. This prevents erroneous results when the averaging window is
-  // initially being populated for example. The suppression argument disables
-  // further recognitions for a set time after one has been triggered, which can
-  // help reduce spurious recognitions.
-  explicit RecognizeCommands(int32_t average_window_duration_ms = 1000,
-                             float detection_threshold = 0.8,
-                             int32_t suppression_ms = 1500,
-                             int32_t minimum_count = 3);
+public:
+	// labels should be a list of the strings associated with each one-hot score.
+	// The window duration controls the smoothing. Longer durations will give a
+	// higher confidence that the results are correct, but may miss some commands.
+	// The detection threshold has a similar effect, with high values increasing
+	// the precision at the cost of recall. The minimum count controls how many
+	// results need to be in the averaging window before it's seen as a reliable
+	// average. This prevents erroneous results when the averaging window is
+	// initially being populated for example. The suppression argument disables
+	// further recognitions for a set time after one has been triggered, which can
+	// help reduce spurious recognitions.
+	explicit RecognizeCommands(int32_t average_window_duration_ms = 1000,
+			float detection_threshold = 0.8, int32_t suppression_ms = 1500,
+			int32_t minimum_count = 3);
 
-  // Call this with the results of running a model on sample data.
-  TfLiteStatus ProcessLatestResults(const TfLiteTensor* latest_results,
-                                    const int32_t current_time_ms,
-                                    const char** found_command, float* score,
-                                    bool* is_new_command);
+	// Call this with the results of running a model on sample data.
+	TfLiteStatus ProcessLatestResults(const TfLiteTensor *latest_results,
+			const int32_t current_time_ms, const char **found_command,
+			float *score, bool *is_new_command);
 
- private:
-  // Configuration
-  int32_t average_window_duration_ms_;
-  float detection_threshold_;
-  int32_t suppression_ms_;
-  int32_t minimum_count_;
+private:
+	// Configuration
+	int32_t average_window_duration_ms_;
+	float detection_threshold_;
+	int32_t suppression_ms_;
+	int32_t minimum_count_;
 
-  // Working variables
-  PreviousResultsQueue previous_results_;
-  const char* previous_top_label_;
-  int32_t previous_top_label_time_;
+	// Working variables
+	PreviousResultsQueue previous_results_;
+	const char *previous_top_label_;
+	int32_t previous_top_label_time_;
 };
 
 #endif /* INC_RECOGNIZE_COMMANDS_H_ */

@@ -14,24 +14,21 @@
 #include "tensorflow/lite/schema/schema_generated.h"
 
 namespace {
-const tflite::Model* model = nullptr;
-tflite::MicroInterpreter* interpreter = nullptr;
-TfLiteTensor* model_input = nullptr;
+const tflite::Model *model = nullptr;
+tflite::MicroInterpreter *interpreter = nullptr;
+TfLiteTensor *model_input = nullptr;
 
 // An area of memory to use for input, output, and intermediate arrays.
 constexpr int kTensorArenaSize = 10 * 1024;
 alignas(16) static uint8_t tensor_arena[kTensorArenaSize];
 }
 
-TfLiteStatus InitializeMicroFeatures()
-{
+TfLiteStatus InitializeMicroFeatures() {
 	model = tflite::GetModel(g_audio_preprocessor_int8_model);
-	if (model->version() != TFLITE_SCHEMA_VERSION)
-	{
-		MicroPrintf(
-				"Model provided is schema version %d not equal "
-				"to supported version %d.",
-				model->version(), TFLITE_SCHEMA_VERSION);
+	if (model->version() != TFLITE_SCHEMA_VERSION) {
+		MicroPrintf("Model provided is schema version %d not equal "
+				"to supported version %d.", model->version(),
+				TFLITE_SCHEMA_VERSION);
 		return kTfLiteError;
 	}
 
@@ -60,14 +57,13 @@ TfLiteStatus InitializeMicroFeatures()
 	micro_op_resolver.AddMaximum();
 
 	// Build an interpreter to run the model with.
-	static tflite::MicroInterpreter static_interpreter(
-	      model, micro_op_resolver, tensor_arena, kTensorArenaSize);
+	static tflite::MicroInterpreter static_interpreter(model, micro_op_resolver,
+			tensor_arena, kTensorArenaSize);
 	interpreter = &static_interpreter;
 
 	// Allocate memory from the tensor_arena for the model's tensors.
 	TfLiteStatus allocate_status = interpreter->AllocateTensors();
-	if (allocate_status != kTfLiteOk)
-	{
+	if (allocate_status != kTfLiteOk) {
 		MicroPrintf("AllocateTensors() failed for audio preprocessor");
 		return kTfLiteError;
 	}
@@ -75,8 +71,7 @@ TfLiteStatus InitializeMicroFeatures()
 	// Get information about the memory area to use for the model's input.
 	model_input = interpreter->input(0);
 
-	if (model_input->type != kTfLiteInt16)
-	{
+	if (model_input->type != kTfLiteInt16) {
 		MicroPrintf("Bad input tensor parameters in audio preprocessor model");
 		return kTfLiteError;
 	}
@@ -84,26 +79,22 @@ TfLiteStatus InitializeMicroFeatures()
 	return kTfLiteOk;
 }
 
-TfLiteStatus GenerateMicroFeatures(const int16_t* input, int input_size,
-                                   int output_size, int8_t* output)
-{
-	for (int i = 0; i < input_size; ++i)
-	{
+TfLiteStatus GenerateMicroFeatures(const int16_t *input, int input_size,
+		int output_size, int8_t *output) {
+	for (int i = 0; i < input_size; ++i) {
 		model_input->data.i16[i] = input[i];
 	}
 
 	interpreter->Invoke();
 
-	TfLiteTensor* model_output = interpreter->output(0);
+	TfLiteTensor *model_output = interpreter->output(0);
 
-	if (model_output->type != kTfLiteInt8)
-	{
+	if (model_output->type != kTfLiteInt8) {
 		MicroPrintf("Bad output tensor parameters in audio preprocessor model");
 		return kTfLiteError;
 	}
 
-	for (int i = 0; i < output_size; ++i)
-	{
+	for (int i = 0; i < output_size; ++i) {
 		output[i] = model_output->data.int8[i];
 	}
 

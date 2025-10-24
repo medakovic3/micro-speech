@@ -130,5 +130,3 @@ TfLiteStatus RecognizeCommands::ProcessLatestResults(
 
   return kTfLiteOk;
 }
-
-
